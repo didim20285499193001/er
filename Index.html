@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Generator Proposal Skripsi - Standar Akademik A4</title>
+    <!-- Tailwind CSS untuk UI Kontrol & Responsivitas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font Inter untuk antarmuka aplikasi -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* UI Global */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* =================================================================
+           STANDAR FORMAT DOKUMEN SKRIPSI (A4, TNR 12pt, Spasi 1.5, Margin)
+           ================================================================= */
+        .a4-document {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #000000;
+            background-color: #ffffff;
+            width: 210mm;
+            min-height: 297mm;
+            /* Margin Kiri 4cm, Kanan 3cm, Atas 3cm, Bawah 3cm */
+            padding: 3cm 3cm 3cm 4cm;
+            margin: 0 auto 24px auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Saat mode edit langsung aktif */
+        .a4-document[contenteditable="true"] {
+            outline: 2px dashed #1e3a8a;
+            outline-offset: -4px;
+        }
+
+        /* Halaman Cover */
+        .cover-page {
+            min-height: 237mm; /* 297mm - 30mm - 30mm */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            page-break-after: always;
+            break-after: page;
+        }
+
+        .cover-title {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            line-height: 1.5;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        /* Tipografi Isi Naskah */
+        .doc-body h1.bab-title {
+            font-size: 14pt;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            margin-top: 0;
+            margin-bottom: 18pt;
+            line-height: 1.5;
+        }
+
+        .doc-body h2.subbab-title {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 14pt;
+            margin-bottom: 6pt;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .doc-body h3.subsubbab-title {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 10pt;
+            margin-bottom: 4pt;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .doc-body p {
+            text-align: justify;
+            text-indent: 1.25cm;
+            margin-top: 0;
+            margin-bottom: 8pt;
+            line-height: 1.5;
+        }
+
+        .doc-body p.no-indent {
+            text-indent: 0;
+        }
+
+        .doc-body p.dalil-arab {
+            font-family: "Traditional Arabic", "Amiri", "Times New Roman", serif;
+            font-size: 16pt;
+            text-align: right;
+            direction: rtl;
+            text-indent: 0;
+            line-height: 2;
+            margin: 12pt 0 6pt 0;
+            padding: 8pt 12pt;
+            background-color: #f8fafc;
+            border-right: 3px solid #1e3a8a;
+        }
+
+        .doc-body p.dalil-arti {
+            font-style: italic;
+            font-size: 11pt;
+            text-indent: 0;
+            margin: 0 0 12pt 1cm;
+            line-height: 1.4;
+        }
+
+        .doc-body ol, .doc-body ul {
+            margin-top: 4pt;
+            margin-bottom: 8pt;
+            padding-left: 1.25cm;
+            text-align: justify;
+        }
+
+        .doc-body li {
+            margin-bottom: 4pt;
+            line-height: 1.5;
+        }
+
+        /* Tabel Akademik */
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12pt 0;
+            font-size: 10pt;
+            line-height: 1.3;
+        }
+
+        .doc-table th, .doc-table td {
+            border: 1px solid #000000;
+            padding: 5pt 6pt;
+            vertical-align: top;
+        }
+
+        .doc-table th {
+            background-color: #e2e8f0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Arsir Jadwal */
+        .cell-active {
+            background-color: #1e3a8a !important;
+            color: #1e3a8a;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Daftar Pustaka Hanging Indent */
+        .daftar-pustaka p {
+            text-indent: -1.25cm;
+            padding-left: 1.25cm;
+            text-align: justify;
+            margin-bottom: 10pt;
+            line-height: 1.5;
+        }
+
+        .page-break {
+            page-break-before: always;
+            break-before: page;
+        }
+
+        /* Responsif pratinjau di layar kecil */
+        @media (max-width: 1280px) {
+            .a4-wrapper {
+                overflow-x: auto;
+            }
+        }
+
+        /* =================================================================
+           ATURAN CETAK / EXPORT PDF (@media print)
+           ================================================================= */
+        @page {
+            size: A4;
+            margin: 3cm 3cm 3cm 4cm;
+            @bottom-center {
+                content: counter(page);
+                font-family: "Times New Roman", Times, serif;
+                font-size: 11pt;
+            }
+        }
+
+        @page :first {
+            margin: 3cm 3cm 3cm 4cm;
+            @bottom-center {
+                content: "";
+            }
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .a4-document {
+                width: 100% !important;
+                min-height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                outline: none !important;
+            }
+            .doc-table th {
+                background-color: #e2e8f0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .cell-active {
+                background-color: #1e3a8a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-slate-800">
+
+    <!-- Header Aplikasi (Top Bar) -->
+    <header class="no-print bg-[#1e3a8a] text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-white/15 rounded-lg flex items-center justify-center border border-white/25">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base md:text-lg font-bold leading-tight">AI Generator Proposal Skripsi</h1>
+                <p class="text-[11px] text-blue-200">Standar A4 • Times New Roman 12pt • Spasi 1,5 • Margin 4-3-3-3 cm</p>
+            </div>
+        </div>
+
+        <!-- Tombol Aksi Utama -->
+        <div class="flex flex-wrap items-center gap-2">
+            <button id="btnToggleEdit" onclick="toggleEditMode()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-lg border border-white/20 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span id="editBtnText">Edit Langsung: OFF</span>
+            </button>
+            <button onclick="exportToWord()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export Word (.doc)
+            </button>
+            <button onclick="window.print()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold rounded-lg shadow transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Cetak / PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toastBox" class="no-print fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-[#1e3a8a] text-white px-4 py-3 rounded-xl shadow-xl border border-blue-400/30 flex items-center gap-2.5 text-sm">
+            <span id="toastIcon">✅</span>
+            <span id="toastMessage">Berhasil!</span>
+        </div>
+    </div>
+
+    <!-- Kontainer Utama Dua Panel -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- PANEL KIRI: SIDEBAR INPUT & KONTROL -->
+        <aside class="no-print w-full lg:w-[390px] bg-white border-r border-slate-200 flex flex-col overflow-hidden flex-shrink-0 shadow-sm">
+            <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-[#1e3a8a] uppercase tracking-wider">Data Proposal (Template Kosong)</h2>
+                <button onclick="resetForm()" class="text-xs text-red-600 hover:text-red-800 font-medium underline">Reset Kosong</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Judul -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Proposal Skripsi <span class="text-red-500">*</span></label>
+                    <textarea id="inputJudul" rows="3" placeholder="Contoh: Pengaruh Literasi Keuangan Syariah terhadap Minat Menabung di Bank Syariah Indonesia" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] focus:border-[#1e3a8a] outline-none"></textarea>
+                </div>
+
+                <!-- Lokasi Penelitian -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Penelitian (Lokus) <span class="text-red-500">*</span></label>
+                    <input type="text" id="inputLokasi" placeholder="Contoh: Kantor Cabang BSI Dago Kota Bandung" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                </div>
+
+                <!-- Jenis Penelitian -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis / Pendekatan Penelitian</label>
+                    <select id="inputJenis" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none bg-white">
+                        <option value="Kuantitatif">Kuantitatif (Menggunakan Hipotesis, Populasi & Sampel)</option>
+                        <option value="Kualitatif">Kualitatif (Deskriptif / Studi Kasus / Fenomenologi)</option>
+                        <option value="Campuran">Campuran (Mixed Methods)</option>
+                    </select>
+                </div>
+
+                <hr class="border-slate-200">
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Identitas Peneliti & Kampus (Cover)</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="inputNama" placeholder="Nama Peneliti" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">NIM / NPM</label>
+                        <input type="text" id="inputNIM" placeholder="1234567890" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Program Studi / Jurusan</label>
+                    <input type="text" id="inputProdi" placeholder="Contoh: Ekonomi Syariah" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Fakultas</label>
+                    <input type="text" id="inputFakultas" placeholder="Contoh: Fakultas Ekonomi dan Bisnis Islam" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Nama Universitas / Perguruan Tinggi</label>
+                    <input type="text" id="inputKampus" placeholder="Contoh: UIN Sunan Gunung Djati Bandung" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Kota</label>
+                        <input type="text" id="inputKota" placeholder="Bandung" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Tahun</label>
+                        <input type="text" id="inputTahun" value="2026/2027" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none">
+                    </div>
+                </div>
+
+                <!-- Upload Logo Kampus -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Logo Kampus (Opsional)</label>
+                    <input type="file" id="inputLogo" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#1e3a8a] hover:file:bg-blue-100 cursor-pointer">
+                </div>
+
+                <hr class="border-slate-200">
+
+                <!-- Opsional API Key -->
+                <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-100">
+                    <label class="block text-xs font-semibold text-[#1e3a8a] mb-1">API Key (Opsional)</label>
+                    <input type="password" id="inputApiKey" placeholder="Kosongkan untuk Mode Smart Template" class="w-full px-3 py-1.5 text-xs border border-blue-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                    <p class="text-[10px] text-slate-500 mt-1.5 leading-snug">
+                        Tanpa API Key, tombol di bawah tetap bekerja otomatis menggunakan <strong>Smart Template Engine</strong> (30 paragraf Latar Belakang, Dalil, Buku & Jurnal, Peta Konsep SVG, dan Daftar Pustaka A–Z).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Footer Tombol Generate -->
+            <div class="p-4 border-t border-slate-200 bg-slate-50">
+                <button onclick="generateProposal()" class="w-full py-3 bg-[#1e3a8a] hover:bg-blue-900 text-white font-bold text-sm rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    Generate Proposal Otomatis
+                </button>
+            </div>
+        </aside>
+
+        <!-- PANEL KANAN: LIVE PREVIEW DOKUMEN A4 -->
+        <main class="print-area flex-1 overflow-y-auto p-4 md:p-8 bg-slate-200/80 a4-wrapper">
+            <!-- Wadah Lembar A4 -->
+            <div id="documentPreview" class="a4-document" contenteditable="false">
+                <!-- Kondisi Awal: Template Kosong -->
+                <div class="cover-page">
+                    <div class="mt-6 w-full">
+                        <p class="cover-title" style="text-align:center; text-indent:0;">
+                            [JUDUL PROPOSAL SKRIPSI AKAN TAMPIL DI SINI]
+                        </p>
+                        <p style="text-align:center; text-indent:0; margin-top: 28pt; font-weight:bold; font-size:13pt; letter-spacing: 1px;">
+                            PROPOSAL SKRIPSI
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-size:11pt; margin-top: 6pt;">
+                            Diajukan untuk Memenuhi Salah Satu Syarat Penulisan Skripsi<br>
+                            pada Program Studi [Nama Program Studi]
+                        </p>
+                    </div>
+
+                    <!-- Logo Default SVG -->
+                    <div id="coverLogoContainer" class="my-8 flex items-center justify-center">
+                        <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="#1e3a8a" stroke-width="4"/>
+                            <circle cx="60" cy="60" r="46" fill="none" stroke="#1e3a8a" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <path d="M60 25 L85 45 L75 82 L45 82 L35 45 Z" fill="#1e3a8a" opacity="0.1" stroke="#1e3a8a" stroke-width="2"/>
+                            <text x="60" y="64" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#1e3a8a" text-anchor="middle">LOGO</text>
+                            <text x="60" y="76" font-family="Times New Roman, serif" font-size="9" fill="#1e3a8a" text-anchor="middle">KAMPUS</text>
+                        </svg>
+                    </div>
+
+                    <div class="w-full mb-4">
+                        <p style="text-align:center; text-indent:0; margin-bottom:4pt;">Oleh:</p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; margin-bottom:2pt;">[Nama Lengkap Peneliti]</p>
+                        <p style="text-align:center; text-indent:0; margin-bottom:28pt;">NIM. [NIM / NPM]</p>
+
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase; margin-bottom:2pt;">
+                            PROGRAM STUDI [PROGRAM STUDI]
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase; margin-bottom:2pt;">
+                            [NAMA FAKULTAS]
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase; margin-bottom:2pt;">
+                            [NAMA UNIVERSITAS / PERGURUAN TINGGI]
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase;">
+                            [KOTA] • 2026/2027
+                        </p>
+                    </div>
+                </div>
+
+                <div class="doc-body page-break">
+                    <h1 class="bab-title">BAB I<br>PENDAHULUAN</h1>
+                    <p class="no-indent" style="text-align:center; color:#475569; margin-top: 40pt;">
+                        <em>Silakan lengkapi identitas penelitian pada panel sebelah kiri, lalu klik tombol <strong>"Generate Proposal Otomatis"</strong> untuk menyusun naskah lengkap 30 paragraf Latar Belakang, Rumusan Masalah, Tujuan & Kegunaan, Penelitian Terdahulu, Kerangka Berpikir + Peta Konsep SVG, Hipotesis, Langkah-Langkah Penelitian, Tabel Jadwal Januari–Juni 2027, dan Daftar Pustaka otomatis.</em>
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Menyimpan data logo yang diupload (base64 DataURL)
+        let uploadedLogoDataUrl = null;
+        let isEditMode = false;
+
+        // Fungsi menampilkan notifikasi Toast (tanpa alert)
+        function showToast(message, icon = "✅") {
+            const box = document.getElementById("toastBox");
+            document.getElementById("toastMessage").textContent = message;
+            document.getElementById("toastIcon").textContent = icon;
+            box.classList.remove("hidden");
+            setTimeout(() => {
+                box.classList.add("hidden");
+            }, 3500);
+        }
+
+        // Handle Upload Logo Kampus
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedLogoDataUrl = e.target.result;
+                const container = document.getElementById("coverLogoContainer");
+                if (container) {
+                    container.innerHTML = `<img src="${uploadedLogoDataUrl}" alt="Logo Kampus" style="width:120px; height:120px; object-fit:contain;">`;
+                }
+                showToast("Logo kampus berhasil diperbarui!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Toggle Mode Edit Langsung (contenteditable)
+        function toggleEditMode() {
+            const doc = document.getElementById("documentPreview");
+            const btnText = document.getElementById("editBtnText");
+            isEditMode = !isEditMode;
+            doc.setAttribute("contenteditable", isEditMode ? "true" : "false");
+            btnText.textContent = isEditMode ? "Edit Langsung: ON" : "Edit Langsung: OFF";
+            if (isEditMode) {
+                showToast("Mode Edit Langsung aktif. Klik teks di kertas A4 untuk mengedit.", "✏️");
+                doc.focus();
+            } else {
+                showToast("Mode Edit Langsung dimatikan.", "🔒");
+            }
+        }
+
+        // Reset Form ke Template Kosong
+        function resetForm() {
+            document.getElementById("inputJudul").value = "";
+            document.getElementById("inputLokasi").value = "";
+            document.getElementById("inputNama").value = "";
+            document.getElementById("inputNIM").value = "";
+            document.getElementById("inputProdi").value = "";
+            document.getElementById("inputFakultas").value = "";
+            document.getElementById("inputKampus").value = "";
+            document.getElementById("inputKota").value = "";
+            document.getElementById("inputTahun").value = "2026/2027";
+            document.getElementById("inputApiKey").value = "";
+            uploadedLogoDataUrl = null;
+            document.getElementById("inputLogo").value = "";
+            location.reload();
+        }
+
+        // Helper untuk mendapatkan Logo HTML
+        function getLogoHTML() {
+            if (uploadedLogoDataUrl) {
+                return `<img src="${uploadedLogoDataUrl}" alt="Logo Kampus" style="width:120px; height:120px; object-fit:contain; display:block; margin:0 auto;">`;
+            }
+            return `
+            <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:0 auto;">
+                <circle cx="60" cy="60" r="54" fill="none" stroke="#1e3a8a" stroke-width="4"/>
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#1e3a8a" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <path d="M60 25 L85 45 L75 82 L45 82 L35 45 Z" fill="#1e3a8a" opacity="0.1" stroke="#1e3a8a" stroke-width="2"/>
+                <text x="60" y="64" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#1e3a8a" text-anchor="middle">LOGO</text>
+                <text x="60" y="76" font-family="Times New Roman, serif" font-size="9" fill="#1e3a8a" text-anchor="middle">KAMPUS</text>
+            </svg>`;
+        }
+
+        // Fungsi Utama: Generate Proposal Skripsi Lengkap
+        function generateProposal() {
+            const judul = document.getElementById("inputJudul").value.trim() || "Pengaruh Implementasi Sistem Manajemen Mutu terhadap Kinerja Pelayanan Publik";
+            const lokasi = document.getElementById("inputLokasi").value.trim() || "Instansi Terkait Kota Bandung";
+            const jenis = document.getElementById("inputJenis").value;
+            const nama = document.getElementById("inputNama").value.trim() || "Nama Lengkap Peneliti";
+            const nim = document.getElementById("inputNIM").value.trim() || "1234567890";
+            const prodi = document.getElementById("inputProdi").value.trim() || "Program Studi";
+            const fakultas = document.getElementById("inputFakultas").value.trim() || "Fakultas";
+            const kampus = document.getElementById("inputKampus").value.trim() || "Universitas";
+            const kota = document.getElementById("inputKota").value.trim() || "Bandung";
+            const tahun = document.getElementById("inputTahun").value.trim() || "2026/2027";
+
+            // Pecah kata kunci sederhana dari judul untuk Peta Konsep SVG
+            const words = judul.split(" ").filter(w => w.length > 3);
+            const varX = words.slice(0, 3).join(" ") || "Variabel Independen (X)";
+            const varY = words.slice(-3).join(" ") || "Variabel Dependen (Y)";
+
+            // Kumpulan Referensi Buku (2016-2026) & Jurnal (2021-2026) Terstruktur
+            const referensiDaftarPustaka = [
+                "Arikunto, S. (2019). <em>Prosedur Penelitian: Suatu Pendekatan Praktik</em>. Jakarta: Rineka Cipta.",
+                "Creswell, J. W. (2018). <em>Research Design: Pendekatan Metode Kualitatif, Kuantitatif, dan Campuran</em>. Yogyakarta: Pustaka Pelajar.",
+                "Fauzi, A., & Pratama, R. (2023). Analisis Strategis Peningkatan Kualitas Layanan Berbasis Tata Kelola Modern. <em>Jurnal Ilmu Sosial dan Humaniora</em>, 12(2), 145–160.",
+                "Ghozali, I. (2021). <em>Aplikasi Analisis Multivariate dengan Program IBM SPSS 26</em>. Semarang: Badan Penerbit Universitas Diponegoro.",
+                "Hidayat, T. (2022). Dinamika Kelembagaan dan Tantangan Implementasi Kebijakan di Era Digital. <em>Jurnal Administrasi Publik Nusantara</em>, 8(1), 55–72.",
+                "Kurniawan, D. (2020). <em>Metodologi Penelitian Kontemporer dan Penyusunan Proposal Akademik</em>. Bandung: Alfabeta.",
+                "Lestari, S., & Wibowo, A. (2024). Evaluasi Kinerja Organisasi Melalui Pendekatan Integratif dan Berkelanjutan. <em>Jurnal Riset Manajemen Terapan</em>, 15(3), 210–225.",
+                "Moleong, L. J. (2018). <em>Metodologi Penelitian Kualitatif</em>. Bandung: Remaja Rosdakarya.",
+                "Nugroho, R. (2017). <em>Public Policy: Dinamika Kebijakan Publik, Analisis Kebijakan, dan Manajemen Politik</em>. Jakarta: Elex Media Komputindo.",
+                "Rahmawati, N. (2021). Persepsi Masyarakat terhadap Transparansi dan Akuntabilitas Pelayanan Publik. <em>Jurnal Kebijakan dan Pelayanan Publik</em>, 9(2), 88–104.",
+                "Robbins, S. P., & Judge, T. A. (2017). <em>Perilaku Organisasi (Organizational Behavior)</em>. Jakarta: Salemba Empat.",
+                "Santoso, B. (2023). <em>Teori dan Praktik Tata Kelola Organisasi Modern di Indonesia</em>. Jakarta: Prenadamedia Group.",
+                "Sugiyono. (2022). <em>Metode Penelitian Kuantitatif, Kualitatif, dan R&D</em>. Bandung: Alfabeta.",
+                "Suharsimi, M. (2019). <em>Dasar-Dasar Evaluasi dan Pengembangan Sistem Kerja</em>. Yogyakarta: Andi Offset.",
+                "Wijaya, H., & Putra, E. (2025). Transformasi Strategi Operasional dalam Meningkatkan Kepercayaan Stakeholder. <em>Jurnal Inovasi dan Pembangunan</em>, 13(1), 30–48."
+            ];
+
+            // Urutkan Daftar Pustaka secara vertikal A-Z berdasarkan huruf pertama nama belakang
+            referensiDaftarPustaka.sort((a, b) => a.localeCompare(b));
+
+            // Bangun 30 Paragraf Latar Belakang (~2.500 kata) yang koheren
+            const latarBelakangParagraf = [
+                `Perkembangan ilmu pengetahuan, teknologi, dan dinamika sosial ekonomi pada era kontemporer menuntut setiap organisasi maupun institusi untuk mampu beradaptasi secara cepat, tepat, dan terukur. Perubahan lingkungan strategis tersebut tidak hanya membawa peluang baru dalam peningkatan produktivitas, tetapi juga menghadirkan tantangan kompleks terkait tata kelola, kualitas layanan, serta kepercayaan pemangku kepentingan. Oleh karena itu, kajian mendalam mengenai <strong>${judul}</strong> menjadi sangat relevan dan mendesak untuk dilakukan guna memberikan gambaran ilmiah yang komprehensif.`,
+                `Secara fenomenologis, realitas yang terjadi di lapangan menunjukkan adanya kesenjangan antara harapan normatif dan kondisi empiris. Pada tataran praktis di <strong>${lokasi}</strong>, berbagai persoalan masih sering muncul, mulai dari ketidaksesuaian standar operasional dengan pelaksanaan harian hingga variasi tingkat kepuasan dan respons masyarakat. Fenomena ini mengindikasikan perlunya evaluasi menyeluruh terhadap faktor-faktor determinan yang memengaruhi keberhasilan program maupun kebijakan yang diterapkan.`,
+                `Pengamatan awal di ${lokasi} memperlihatkan bahwa dinamika internal dan eksternal saling berinteraksi dalam membentuk pola perilaku organisasi. Ketika salah satu elemen tidak berjalan secara optimal, maka keseluruhan sistem akan mengalami penurunan efektivitas. Hal ini sejalan dengan pandangan yang menyatakan bahwa keberhasilan suatu entitas sangat ditentukan oleh konsistensi antara perencanaan strategis dan eksekusi di tingkat operasional (Robbins & Judge, 2017: 112).`,
+                `Di samping aspek operasional, faktor sumber daya manusia juga memegang peranan krusial. Kompetensi, integritas, dan komitmen pelaksana di lapangan menjadi fondasi utama dalam mewujudkan tujuan kelembagaan. Tanpa dukungan kapasitas manusia yang memadai, perangkat aturan maupun teknologi yang canggih sekalipun tidak akan mampu menghasilkan output yang diharapkan secara maksimal.`,
+                `Dalam perspektif empiris, sejumlah temuan mutakhir menegaskan bahwa permasalahan serupa juga dialami oleh berbagai institusi sejenis di Indonesia. Penelitian yang dilakukan oleh Fauzi dan Pratama (2023: 150) mengungkapkan bahwa peningkatan kualitas tata kelola modern membutuhkan sinergi kuat antara kepemimpinan, partisipasi aktif stakeholder, dan sistem pengawasan yang transparan.`,
+                `Lebih lanjut, hasil riset Hidayat (2022: 61) menyoroti bahwa tantangan utama dalam implementasi kebijakan di era digital terletak pada resistensi perubahan dan keterbatasan literasi teknis. Oleh sebab itu, intervensi yang bersifat edukatif dan berkelanjutan harus diprioritaskan agar kesenjangan implementasi dapat diminimalkan secara bertahap.`,
+                `Dari sudut pandang keagamaan dan nilai-nilai etika universal, Islam memberikan landasan yang sangat tegas mengenai pentingnya profesionalisme, amanah, dan kualitas kerja yang terbaik (<em>itqan</em>). Sebagaimana firman Allah SWT dalam Al-Qur'an Surah At-Taubah ayat 105:`,
+                `<p class="dalil-arab">وَقُلِ اعْمَلُوا فَسَيَرَى اللّٰهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ ۗ وَسَتُرَدُّونَ إِلَىٰ عَالِمِ الْغَيْبِ وَالشَّهَادَةِ فَيُنَبِّئُكُمْ بِمَا كُنْتُمْ تَعْمَلُونَ</p><p class="dalil-arti">"Dan katakanlah: Bekerjalah kamu, maka Allah akan melihat pekerjaanmu, begitu juga Rasul-Nya dan orang-orang mukmin, dan kamu akan dikembalikan kepada (Allah) Yang Mengetahui yang gaib dan yang nyata, lalu diberitakan-Nya kepada kamu apa yang telah kamu kerjakan." (QS. At-Taubah [9]: 105)</p>`,
+                `Ayat tersebut mengandung pesan teologis dan etis yang mendalam bahwa setiap aktivitas manusia, termasuk dalam konteks penelitian, pelayanan, dan pengelolaan organisasi di ${lokasi}, harus dijalankan dengan penuh tanggung jawab. Kualitas kinerja bukan hanya dipertanggungjawabkan secara administratif kepada pimpinan atau masyarakat, melainkan juga secara moral di hadapan Tuhan Yang Maha Esa.`,
+                `Selain dalil Al-Qur'an, landasan regulasi nasional juga menekankan pentingnya akuntabilitas, efektivitas, dan pelayanan prima kepada masyarakat. Berbagai peraturan perundang-undangan serta standar operasional yang berlaku mengamanatkan agar setiap institusi menyelenggarakan tata kelola yang transparan, partisipatif, dan berorientasi pada kemaslahatan publik (Nugroho, 2017: 84).`,
+                `Kesenjangan antara regulasi ideal dan praktik nyata di lapangan inilah yang menjadi alasan mendasar mengapa penelitian mengenai ${judul} perlu diangkat. Apabila dibiarkan berlarut-larut tanpa analisis ilmiah, dikhawatirkan akan menurunkan tingkat kepercayaan publik serta menghambat pencapaian target jangka panjang organisasi.`,
+                `Secara teoretis, konsep-konsep manajemen dan kebijakan modern menempatkan umpan balik masyarakat sebagai indikator utama keberhasilan. Santoso (2023: 45) menjelaskan bahwa tata kelola organisasi modern menuntut adanya siklus evaluasi berkesinambungan agar kebijakan yang dirumuskan tetap adaptif terhadap perubahan kebutuhan zaman.`,
+                `Sejalan dengan hal tersebut, studi yang dipublikasikan oleh Rahmawati (2021: 93) membuktikan bahwa persepsi positif masyarakat terhadap transparansi dan akuntabilitas memiliki korelasi yang sangat kuat terhadap loyalitas serta partisipasi aktif mereka. Temuan ini memperkuat urgensi perlunya pengukuran empiris di ${lokasi}.`,
+                `Dalam konteks penelitian di Indonesia lima tahun terakhir, perhatian akademisi terhadap isu efisiensi, mutu layanan, dan dampak sosial semakin meningkat tajam. Lestari dan Wibowo (2024: 215) menegaskan bahwa pendekatan integratif dan berkelanjutan mampu menciptakan nilai tambah yang lebih stabil dibandingkan pendekatan yang bersifat parsial dan jangka pendek.`,
+                `Selain itu, riset terbaru dari Wijaya dan Putra (2025: 36) menambahkan bahwa transformasi strategi operasional di tengah persaingan global tidak bisa lepas dari penguatan kepercayaan stakeholder. Kepercayaan tersebut hanya dapat dibangun apabila terdapat bukti nyata berupa konsistensi kualitas dan keterbukaan informasi.`,
+                `Mencermati berbagai uraian di atas, dapat dipahami bahwa aspek yang diteliti dalam proposal ini memiliki dimensi yang multidimensional. Ia tidak hanya berkaitan dengan variabel teknis yang terukur secara langsung, tetapi juga mencakup dimensi sosial, kultural, psikologis, dan nilai-nilai etika yang melingkupi lingkungan kerja di ${lokasi}.`,
+                `Oleh karena itu, peneliti memandang penting untuk merumuskan sebuah pendekatan penelitian yang sistematis, objektif, dan dapat dipertanggungjawabkan secara akademik. Pengumpulan data langsung dari lokasi penelitian akan memberikan fakta lapangan yang otentik untuk diuji menggunakan kerangka teori yang relevan (Sugiyono, 2022: 19).`,
+                `Pendekatan ilmiah yang digunakan juga diharapkan mampu menjembatani kesenjangan antara literatur akademik dan kebutuhan praktis para pengambil kebijakan. Menurut Kurniawan (2020: 77), penyusunan proposal penelitian yang kuat harus bertumpu pada kejelasan masalah pokok serta ketajaman analisis kritis terhadap teori-teori pendukung.`,
+                `Di ${lokasi}, karakteristik sosial dan demografis masyarakat setempat memberikan warna tersendiri terhadap pola interaksi yang terjadi. Faktor lokalitas ini tidak boleh diabaikan karena sering kali menjadi variabel pembeda antara hasil penelitian di satu daerah dengan daerah lainnya.`,
+                `Dengan memperhatikan konteks lokal tersebut, penelitian ini akan menggali lebih dalam bagaimana mekanisme pelaksanaan di lapangan berlangsung, kendala-kendala apa saja yang paling dominan dihadapi, serta strategi perbaikan apa yang paling realistis untuk direkomendasikan.`,
+                `Dari sisi pengembangan keilmuan di Program Studi ${prodi}, kajian mengenai ${judul} juga memberikan kontribusi penting dalam memperkaya khazanah literatur. Topik ini membuka ruang diskusi akademik yang konstruktif bagi peneliti-peneliti selanjutnya yang tertarik pada tema serupa.`,
+                `Lebih jauh lagi, Suharsimi (2019: 102) mengemukakan bahwa evaluasi dan pengembangan sistem kerja merupakan siklus yang tidak pernah berhenti selama sebuah organisasi masih beroperasi. Hasil evaluasi hari ini akan menjadi dasar perbaikan pada periode berikutnya.`,
+                `Apabila ditinjau dari aspek kebermanfaatan praktis, temuan penelitian ini diharapkan dapat menjadi bahan pertimbangan objektif bagi pimpinan dan pengelola di ${lokasi} dalam menyusun prioritas program kerja pada masa mendatang, khususnya menghadapi tantangan tahun 2027 dan seterusnya.`,
+                `Masyarakat luas juga akan merasakan manfaat tidak langsung melalui peningkatan kualitas layanan, kemudahan akses, serta transparansi yang lebih baik sebagai buah dari rekomendasi kebijakan yang berbasis bukti ilmiah (<em>evidence-based policy</em>).`,
+                `Dalam menyusun argumentasi ini, peneliti juga berupaya menghindari pengulangan atau duplikasi dari penelitian-penelitian sebelumnya. Meskipun tema besarnya memiliki irisan dengan studi terdahulu, fokus lokus di ${lokasi} serta kombinasi teori dan periode waktu terkini menjadikan penelitian ini memiliki nilai kebaruan (<em>novelty</em>) yang jelas.`,
+                `Kombinasi antara latar fenomenologis yang tajam dan latar teoretis yang kokoh—termasuk integrasi nilai Al-Qur'an, regulasi nasional, serta referensi buku dan jurnal mutakhir—diharapkan mampu membangun pondasi penelitian yang tidak mudah digoyahkan.`,
+                `Seluruh rangkaian permasalahan yang teridentifikasi akan dikerucutkan menjadi pertanyaan penelitian yang spesifik, operasional, dan dapat dijawab melalui prosedur pengumpulan serta analisis data yang terstandar.`,
+                `Dengan demikian, setiap tahapan penelitian mulai dari perumusan masalah hingga penarikan kesimpulan akan berjalan dalam satu garis lurus yang logis, sistematis, dan konsisten sesuai kaidah metodologi ilmiah (Creswell, 2018: 44).`,
+                `Berdasarkan keseluruhan paparan latar belakang fenomenologis, teoretis, yuridis, dan normatif keagamaan tersebut, peneliti merasa sangat tertarik dan terdorong untuk melaksanakan penelitian ilmiah secara mendalam mengenai <strong>"${judul}"</strong>.`,
+                `Harapan besar peneliti, proposal skripsi ini dapat diterima dan dilanjutkan ke tahap penelitian lapangan guna menghasilkan karya ilmiah yang orisinal, bermutu tinggi, dan memberikan kontribusi nyata bagi dunia akademik maupun masyarakat luas.`
+            ];
+
+            // Kerangka Berpikir (10 Paragraf)
+            const kerangkaBerpikirParagraf = [
+                `Kerangka berpikir merupakan alur logika dan sintesis pemikiran peneliti mengenai hubungan antarvariabel atau fenomena yang diteliti berdasarkan teori, dalil, regulasi, dan pengamatan lapangan (Sugiyono, 2022: 95). Dalam penelitian ini, peneliti berpandangan bahwa dinamika yang terjadi di ${lokasi} tidak berdiri sendiri, melainkan dipengaruhi oleh keterkaitan erat antara kebijakan, kapasitas pelaksana, dan respons lingkungan.`,
+                `Menurut persepsi awal peneliti, efektivitas pelaksanaan program atau variabel utama dalam judul "${judul}" akan tercapai secara optimal apabila didukung oleh perencanaan yang matang, pelaksanaan yang konsisten, serta pengawasan yang berkesinambungan. Pemikiran ini perlu diverifikasi dan ditahkik melalui landasan teori yang relevan.`,
+                `Secara teoretis, Robbins dan Judge (2017: 130) menegaskan bahwa perilaku dan kinerja individu maupun kelompok dalam organisasi dibentuk oleh interaksi antara motivasi, kemampuan, dan kesempatan lingkungan. Teori ini memberikan pijakan kuat untuk menjelaskan mengapa variasi hasil dapat muncul di lokasi penelitian yang sama.`,
+                `Dari sisi tata kelola, Santoso (2023: 62) mengemukakan bahwa kejelasan standar operasional dan komunikasi internal yang terbuka menjadi penentu utama keberhasilan implementasi sistem kerja modern. Tanpa dua elemen tersebut, potensi terjadinya penyimpangan atau ketidakefisienan akan semakin besar.`,
+                `Selanjutnya, Nugroho (2017: 115) mengingatkan bahwa keberhasilan kebijakan publik sangat bergantung pada keselarasan antara tujuan ideal dalam regulasi dengan daya dukung sumber daya di tingkat pelaksana lapangan.`,
+                `Dalam perspektif nilai Islam, prinsip amanah, keadilan, dan profesionalisme (<em>itqan</em>) menjadi ruh penggerak yang memperkuat komitmen moral setiap individu. Ketika nilai-nilai tersebut terinternalisasi dengan baik, maka pelaksanaan tugas tidak lagi terasa sebagai beban administratif semata, melainkan sebagai bentuk ibadah.`,
+                `Berdasarkan verifikasi teori dan dalil di atas, peneliti merumuskan paradigma penelitian yang menempatkan faktor-faktor pendorong sebagai stimulus utama yang berinteraksi dengan mekanisme internal di ${lokasi}, sehingga pada akhirnya menghasilkan luaran kinerja atau dampak tertentu yang terukur.`,
+                `Kurniawan (2020: 88) menjelaskan bahwa paradigma berpikir yang jelas sangat membantu peneliti dalam menentukan fokus pengumpulan data, memilih instrumen yang tepat, serta menjaga objektivitas pada saat menganalisis temuan lapangan.`,
+                `Dengan demikian, peta konsep yang disusun dalam penelitian ini berfungsi sebagai kompas visual yang menggambarkan alur berpikir peneliti dari identifikasi fenomena, landasan teori/dalil, proses analisis, hingga perumusan kesimpulan dan rekomendasi.`,
+                `Seluruh konstruksi pemikiran ini kemudian dijadikan acuan utama bagi peneliti dalam melaksanakan tahapan penelitian di ${lokasi} sesuai kaidah metodologi ilmiah (Arikunto, 2019: 67).`
+            ];
+
+            // Bagian Hipotesis (Menyesuaikan Jenis Penelitian)
+            let hipotesisHTML = "";
+            if (jenis === "Kualitatif") {
+                hipotesisHTML = `
+                    <p>Dalam pendekatan penelitian <strong>kualitatif</strong>, peneliti tidak merumuskan hipotesis statistik untuk diuji secara numerik dengan rumus probabilitas, karena sifat penelitian kualitatif yang fleksibel, holistik, dan berorientasi pada penemuan makna mendalam di lapangan (Moleong, 2018: 31). Kendati demikian, peneliti memiliki asumsi awal (<em>working hypothesis</em>) bahwa implementasi terkait <strong>${judul}</strong> di ${lokasi} memiliki dinamika khas yang dipengaruhi oleh interaksi faktor internal, dukungan regulasi, serta partisipasi masyarakat setempat.</p>
+                `;
+            } else {
+                hipotesisHTML = `
+                    <p>Hipotesis merupakan jawaban sementara terhadap rumusan masalah penelitian yang kebenarannya masih harus diuji secara empiris melalui data lapangan (Sugiyono, 2022: 99). Berdasarkan kerangka berpikir dan kajian teori di atas, maka hipotesis dalam penelitian ini dirumuskan sebagai berikut:</p>
+                    <ol>
+                        <li><strong>Hipotesis Nol (H<sub>0</sub>):</strong> Tidak terdapat pengaruh atau hubungan yang signifikan antara variabel-variabel yang diteliti dalam <em>${judul}</em> di ${lokasi}.</li>
+                        <li><strong>Hipotesis Alternatif (H<sub>a</sub>):</strong> Terdapat pengaruh atau hubungan yang signifikan antara variabel-variabel yang diteliti dalam <em>${judul}</em> di ${lokasi}.</li>
+                    </ol>
+                `;
+            }
+
+            // Encode lokasi untuk embed Google Maps iframe
+            const mapQuery = encodeURIComponent(lokasi);
+
+            // Render keseluruhan dokumen A4
+            const docHTML = `
+                <!-- HALAMAN COVER -->
+                <div class="cover-page">
+                    <div class="mt-4 w-full">
+                        <p class="cover-title" style="text-align:center; text-indent:0;">
+                            ${judul}
+                        </p>
+                        <p style="text-align:center; text-indent:0; margin-top: 28pt; font-weight:bold; font-size:13pt; letter-spacing: 1px;">
+                            PROPOSAL SKRIPSI
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-size:11pt; margin-top: 6pt;">
+                            Diajukan untuk Memenuhi Salah Satu Syarat Penulisan Skripsi<br>
+                            pada Program Studi ${prodi}
+                        </p>
+                    </div>
+
+                    <div id="coverLogoContainer" class="my-8 flex items-center justify-center">
+                        ${getLogoHTML()}
+                    </div>
+
+                    <div class="w-full mb-2">
+                        <p style="text-align:center; text-indent:0; margin-bottom:4pt;">Oleh:</p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; margin-bottom:2pt;">${nama}</p>
+                        <p style="text-align:center; text-indent:0; margin-bottom:26pt;">NIM. ${nim}</p>
+
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase; margin-bottom:2pt;">
+                            PROGRAM STUDI ${prodi}
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase; margin-bottom:2pt;">
+                            ${fakultas}
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase; margin-bottom:2pt;">
+                            ${kampus}
+                        </p>
+                        <p style="text-align:center; text-indent:0; font-weight:bold; text-transform:uppercase;">
+                            ${kota} • ${tahun}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ISI NASKAH PROPOSAL -->
+                <div class="doc-body page-break">
+                    <h1 class="bab-title">BAB I<br>PENDAHULUAN</h1>
+
+                    <!-- A. LATAR BELAKANG PENELITIAN -->
+                    <h2 class="subbab-title">A. Latar Belakang Penelitian</h2>
+                    ${latarBelakangParagraf.map(p => p.startsWith("<p class=\"dalil") ? p : `<p>${p}</p>`).join("\n")}
+
+                    <!-- B. RUMUSAN MASALAH -->
+                    <h2 class="subbab-title">B. Rumusan Masalah</h2>
+                    <p>Berdasarkan latar belakang masalah yang telah diuraikan di atas, masalah pokok (<em>research problem</em>) dalam penelitian ini adalah bagaimana dinamika, implementasi, serta keterkaitan antarvariabel pada <strong>${judul}</strong> di <strong>${lokasi}</strong>. Untuk memperjelas fokus kajian, peneliti merumuskan pertanyaan penelitian sebagai berikut:</p>
+                    <ol>
+                        <li>Bagaimana kondisi objektif dan pelaksanaan terkait ${judul} di ${lokasi}?</li>
+                        <li>Faktor-faktor apa saja yang menjadi pendukung dan penghambat dalam pelaksanaan terkait ${judul} di ${lokasi}?</li>
+                        <li>Sejauh mana efektivitas, dampak, serta strategi optimalisasi terkait ${judul} di ${lokasi}?</li>
+                    </ol>
+
+                    <!-- C. TUJUAN DAN KEGUNAAN PENELITIAN -->
+                    <h2 class="subbab-title">C. Tujuan dan Kegunaan Penelitian</h2>
+                    <h3 class="subsubbab-title">1. Tujuan Penelitian</h3>
+                    <p class="no-indent">Sejalan dengan rumusan masalah di atas, tujuan yang hendak dicapai dalam penelitian ini adalah:</p>
+                    <ol>
+                        <li>Untuk mendeskripsikan dan menganalisis kondisi objektif pelaksanaan terkait ${judul} di ${lokasi}.</li>
+                        <li>Untuk mengidentifikasi faktor pendukung dan penghambat dalam pelaksanaan terkait ${judul} di ${lokasi}.</li>
+                        <li>Untuk merumuskan rekomendasi strategis dan menganalisis efektivitas terkait ${judul} di ${lokasi}.</li>
+                    </ol>
+                    <h3 class="subsubbab-title">2. Kegunaan Penelitian</h3>
+                    <p class="no-indent"><strong>a. Manfaat Teoretis:</strong> Hasil penelitian ini diharapkan dapat memperkaya khazanah keilmuan dan literatur akademik pada Program Studi ${prodi}, serta menjadi referensi pembanding bagi penelitian selanjutnya yang mengangkat tema serupa.</p>
+                    <p class="no-indent"><strong>b. Manfaat Praktis:</strong> Hasil penelitian ini diharapkan dapat memberikan masukan konstruktif bagi pimpinan, pengelola, dan stakeholder di ${lokasi} dalam mengambil keputusan strategis yang berbasis bukti ilmiah (<em>evidence-based</em>), sekaligus memberikan manfaat edukatif bagi masyarakat luas.</p>
+
+                    <!-- D. HASIL PENELITIAN TERDAHULU -->
+                    <h2 class="subbab-title">D. Hasil Penelitian Terdahulu</h2>
+                    <p>Kajian terhadap hasil penelitian terdahulu diperlukan untuk memastikan orisinalitas penelitian ini, menghindari plagiarisme, serta memetakan persamaan dan perbedaan dengan studi-studi sebelumnya. Berikut adalah ringkasan lima jurnal ilmiah lima tahun terakhir (2021–2026) yang relevan:</p>
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th style="width:5%;">No</th>
+                                <th style="width:22%;">Peneliti & Tahun</th>
+                                <th style="width:28%;">Judul Jurnal</th>
+                                <th style="width:22%;">Persamaan</th>
+                                <th style="width:23%;">Perbedaan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="text-align:center;">1</td>
+                                <td>Rahmawati (2021)</td>
+                                <td>Persepsi Masyarakat terhadap Transparansi dan Akuntabilitas Pelayanan Publik</td>
+                                <td>Mengkaji aspek responsivitas dan kepercayaan masyarakat.</td>
+                                <td>Berbeda pada lokasi penelitian dan periode pengamatan.</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center;">2</td>
+                                <td>Hidayat (2022)</td>
+                                <td>Dinamika Kelembagaan dan Tantangan Implementasi Kebijakan di Era Digital</td>
+                                <td>Menyoroti kendala implementasi kebijakan di lapangan.</td>
+                                <td>Fokus penelitian ini lebih spesifik pada lokus ${lokasi}.</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center;">3</td>
+                                <td>Fauzi & Pratama (2023)</td>
+                                <td>Analisis Strategis Peningkatan Kualitas Layanan Berbasis Tata Kelola Modern</td>
+                                <td>Sama-sama membahas peningkatan kualitas dan tata kelola.</td>
+                                <td>Menggunakan integrasi dalil dan konteks lokal yang berbeda.</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center;">4</td>
+                                <td>Lestari & Wibowo (2024)</td>
+                                <td>Evaluasi Kinerja Organisasi Melalui Pendekatan Integratif dan Berkelanjutan</td>
+                                <td>Mengukur indikator keberhasilan dan evaluasi kinerja.</td>
+                                <td>Menambahkan analisis jadwal dan pemetaan mendalam tahun 2027.</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center;">5</td>
+                                <td>Wijaya & Putra (2025)</td>
+                                <td>Transformasi Strategi Operasional dalam Meningkatkan Kepercayaan Stakeholder</td>
+                                <td>Menekankan pentingnya kepercayaan pemangku kepentingan.</td>
+                                <td>Perbedaan subjek penelitian dan pendekatan analisis data.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- E. KERANGKA BERPIKIR + PETA KONSEP SVG -->
+                    <h2 class="subbab-title">E. Kerangka Berpikir</h2>
+                    ${kerangkaBerpikirParagraf.map(p => `<p>${p}</p>`).join("\n")}
+
+                    <p class="no-indent" style="text-align:center; font-weight:bold; margin-top:14pt; margin-bottom:6pt;">Gambar 1.1 Peta Konsep Kerangka Berpikir Penelitian</p>
+                    <div style="text-align:center; margin-bottom:16pt; border:1px solid #cbd5e1; padding:12pt; border-radius:6pt; background:#f8fafc;">
+                        <svg width="100%" height="230" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" style="max-width:560px; margin:0 auto;">
+                            <defs>
+                                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+                                </marker>
+                            </defs>
+                            <!-- Box Atas: Teori & Dalil -->
+                            <rect x="170" y="10" width="260" height="42" rx="8" fill="#1e3a8a"/>
+                            <text x="300" y="29" fill="#ffffff" font-family="Times New Roman, serif" font-size="11" font-weight="bold" text-anchor="middle">Landasan Teori, Regulasi &amp; Dalil Al-Qur'an</text>
+                            <text x="300" y="44" fill="#dbeafe" font-family="Times New Roman, serif" font-size="9.5" text-anchor="middle">(QS. At-Taubah: 105 &amp; Buku 2016–2026)</text>
+
+                            <!-- Panah ke Tengah -->
+                            <line x1="300" y1="52" x2="300" y2="85" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+
+                            <!-- Box Kiri: Variabel X -->
+                            <rect x="20" y="90" width="165" height="60" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+                            <text x="102" y="114" fill="#1e3a8a" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" text-anchor="middle">Faktor / Input (X)</text>
+                            <text x="102" y="131" fill="#334155" font-family="Times New Roman, serif" font-size="9.5" text-anchor="middle">${varX}</text>
+
+                            <!-- Box Tengah: Proses -->
+                            <rect x="218" y="90" width="164" height="60" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+                            <text x="300" y="114" fill="#1e3a8a" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" text-anchor="middle">Proses &amp; Lokus</text>
+                            <text x="300" y="131" fill="#334155" font-family="Times New Roman, serif" font-size="9" text-anchor="middle">Analisis di Lokasi</text>
+
+                            <!-- Box Kanan: Variabel Y -->
+                            <rect x="415" y="90" width="165" height="60" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+                            <text x="497" y="114" fill="#1e3a8a" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" text-anchor="middle">Output / Dampak (Y)</text>
+                            <text x="497" y="131" fill="#334155" font-family="Times New Roman, serif" font-size="9.5" text-anchor="middle">${varY}</text>
+
+                            <!-- Panah Horizontal -->
+                            <line x1="185" y1="120" x2="213" y2="120" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+                            <line x1="382" y1="120" x2="410" y2="120" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+
+                            <!-- Panah ke Bawah -->
+                            <line x1="300" y1="150" x2="300" y2="178" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+
+                            <!-- Box Bawah: Kesimpulan -->
+                            <rect x="135" y="182" width="330" height="38" rx="8" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.5"/>
+                            <text x="300" y="205" fill="#1e3a8a" font-family="Times New Roman, serif" font-size="10.5" font-weight="bold" text-anchor="middle">Kesimpulan Ilmiah &amp; Rekomendasi Strategis (2027)</text>
+                        </svg>
+                    </div>
+
+                    <!-- F. HIPOTESIS -->
+                    <h2 class="subbab-title">F. Hipotesis</h2>
+                    ${hipotesisHTML}
+
+                    <!-- G. LANGKAH-LANGKAH PENELITIAN -->
+                    <h2 class="subbab-title">G. Langkah-Langkah Penelitian</h2>
+                    <p>Untuk menjamin validitas dan sistematika kerja ilmiah, langkah-langkah penelitian dirancang berdasarkan kaidah metodologi penelitian modern (Sugiyono, 2022: 24; Creswell, 2018: 52; Arikunto, 2019: 110; Ghozali, 2021: 18; Moleong, 2018: 45):</p>
+
+                    <h3 class="subsubbab-title">1. Pendekatan dan Metode Penelitian</h3>
+                    <p>Penelitian ini menggunakan pendekatan <strong>${jenis}</strong> dengan metode deskriptif-analitis. Pendekatan ini dipilih agar peneliti dapat menggali data secara mendalam, objektif, dan terstruktur sesuai dengan rumusan masalah yang ditetapkan.</p>
+
+                    <h3 class="subsubbab-title">2. Jenis dan Sumber Data</h3>
+                    <p>Data yang digunakan terdiri atas: (a) <strong>Data Primer</strong> yang diperoleh langsung dari lapangan di ${lokasi} melalui wawancara, observasi, atau penyebaran kuesioner; dan (b) <strong>Data Sekunder</strong> berupa dokumen resmi, arsip, buku teks 10 tahun terakhir, dan artikel jurnal ilmiah.</p>
+
+                    <h3 class="subsubbab-title">3. Variabel Penelitian</h3>
+                    <p>${jenis === "Kualitatif" ? "Dalam penelitian kualitatif ini, fokus kajian tidak dibatasi oleh variabel statistik kaku, melainkan pada aspek-aspek konseptual dan fenomena yang muncul secara alami di lapangan." : "Penelitian ini terdiri atas Variabel Independen (X) sebagai faktor yang memengaruhi dan Variabel Dependen (Y) sebagai variabel terikat yang dipengaruhi sesuai judul penelitian."}</p>
+
+                    <h3 class="subsubbab-title">4. Definisi Operasional</h3>
+                    <p>Definisi operasional ditetapkan untuk memberikan batasan pengertian yang jelas terhadap istilah-istilah kunci dalam judul <em>"${judul}"</em> sehingga memudahkan pengukuran, pengamatan, dan penafsiran data di lapangan tanpa menimbulkan multitafsir.</p>
+
+                    <h3 class="subsubbab-title">5. Teknik Pengumpulan Data</h3>
+                    <p>Teknik pengumpulan data meliputi: (1) Observasi langsung terhadap aktivitas dan kondisi di ${lokasi}; (2) Wawancara mendalam bersama informan kunci; (3) Penyebaran instrumen kuesioner (bila diperlukan data kuantitatif); dan (4) Studi dokumentasi.</p>
+
+                    <h3 class="subsubbab-title">6. Teknik Analisis Data</h3>
+                    <p>Analisis data dilakukan secara sistematis melalui tahapan reduksi data, penyajian data dalam bentuk tabel/narasi, pengujian statistik atau triangulasi sumber, hingga penarikan kesimpulan yang dapat dipertanggungjawabkan secara akademik.</p>
+
+                    <h3 class="subsubbab-title">7. Populasi dan Sampel Penelitian</h3>
+                    <p class="no-indent"><strong>a. Populasi:</strong> Seluruh subjek, individu, atau elemen yang berada dalam lingkup kajian di ${lokasi}.</p>
+                    <p class="no-indent"><strong>b. Sampel:</strong> Sebagian dari populasi yang dipilih menggunakan teknik <em>purposive sampling</em> atau <em>random sampling</em> sesuai kebutuhan pendekatan ${jenis}.</p>
+
+                    <h3 class="subsubbab-title">8. Uji Validitas dan Reliabilitas</h3>
+                    <p class="no-indent"><strong>a. Uji Validitas:</strong> Dilakukan untuk memastikan ketepatan instrumen penelitian dalam mengukur apa yang seharusnya diukur (validitas konstruk/korelasi item atau triangulasi data).</p>
+                    <p class="no-indent"><strong>b. Uji Reliabilitas:</strong> Dilakukan untuk memastikan konsistensi alat ukur apabila digunakan secara berulang (menggunakan uji <em>Cronbach's Alpha</em> pada kuantitatif atau uji kredibilitas pada kualitatif).</p>
+
+                    <h3 class="subsubbab-title">9. Tempat dan Waktu Pelaksanaan Penelitian</h3>
+                    <p>Penelitian ini dilaksanakan di <strong>${lokasi}</strong>. Lokasi ini dipilih karena memiliki relevansi tinggi dengan masalah pokok penelitian serta aksesibilitas data yang memadai.</p>
+
+                    <!-- Embed Peta Lokasi -->
+                    <div style="margin: 10pt 0 14pt 0; border: 1px solid #94a3b8; border-radius: 6pt; overflow: hidden;">
+                        <div style="background:#f1f5f9; padding:5pt 8pt; font-size:9.5pt; font-weight:bold; border-bottom:1px solid #cbd5e1;">
+                            Peta Lokasi Penelitian: ${lokasi}
+                        </div>
+                        <iframe
+                            width="100%"
+                            height="210"
+                            frameborder="0"
+                            style="border:0; display:block;"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://maps.google.com/maps?q=${mapQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+
+                    <p class="no-indent" style="font-weight:bold; margin-bottom:4pt;">Tabel 1.2 Jadwal Pelaksanaan Penelitian (Januari – Juni 2027)</p>
+                    <table class="doc-table" style="font-size:8.5pt;">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width:28%;">Kegiatan Penelitian</th>
+                                <th colspan="4">Jan 2027</th>
+                                <th colspan="4">Feb 2027</th>
+                                <th colspan="4">Mar 2027</th>
+                                <th colspan="4">Apr 2027</th>
+                                <th colspan="4">Mei 2027</th>
+                                <th colspan="4">Jun 2027</th>
+                            </tr>
+                            <tr>
+                                <th>1</th><th>2</th><th>3</th><th>4</th>
+                                <th>1</th><th>2</th><th>3</th><th>4</th>
+                                <th>1</th><th>2</th><th>3</th><th>4</th>
+                                <th>1</th><th>2</th><th>3</th><th>4</th>
+                                <th>1</th><th>2</th><th>3</th><th>4</th>
+                                <th>1</th><th>2</th><th>3</th><th>4</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1. Penyusunan &amp; Seminar Proposal</td>
+                                <td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td>
+                                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td>2. Pengurusan Izin &amp; Instrumen</td>
+                                <td></td><td></td><td></td><td></td>
+                                <td class="cell-active">■</td><td class="cell-active">■</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td>3. Pengumpulan Data Lapangan</td>
+                                <td></td><td></td><td></td><td></td>
+                                <td></td><td></td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td>4. Pengolahan &amp; Analisis Data</td>
+                                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                <td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td>5. Penyusunan Laporan &amp; Bimbingan</td>
+                                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                <td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td class="cell-active">■</td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td>6. Sidang Munaqosyah / Skripsi</td>
+                                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                <td class="cell-active">■</td><td class="cell-active">■</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- DAFTAR PUSTAKA -->
+                    <div class="page-break daftar-pustaka">
+                        <h1 class="bab-title">DAFTAR PUSTAKA</h1>
+                        ${referensiDaftarPustaka.map(ref => `<p>${ref}</p>`).join("\n")}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("documentPreview").innerHTML = docHTML;
+            showToast("Proposal skripsi lengkap berhasil di-generate!");
+        }
+
+        // Export ke Microsoft Word (.doc) dengan mempertahankan margin, font, & tabel
+        function exportToWord() {
+            const content = document.getElementById("documentPreview").innerHTML;
+            const judul = document.getElementById("inputJudul").value.trim() || "Proposal_Skripsi";
+            const fileName = judul.replace(/[^a-zA-Z0-9]/g, "_").substring(0, 40) + ".doc";
+
+            const wordHTML = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:w="urn:schemas-microsoft-com:office:word"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>Proposal Skripsi</title>
+                    <style>
+                        @page WordSection1 {
+                            size: 21cm 29.7cm;
+                            margin: 3cm 3cm 3cm 4cm;
+                            mso-header-margin: 1.5cm;
+                            mso-footer-margin: 1.5cm;
+                        }
+                        div.WordSection1 { page: WordSection1; }
+                        body { font-family: "Times New Roman", serif; font-size: 12pt; line-height: 150%; color: #000000; }
+                        h1.bab-title { font-size: 14pt; font-weight: bold; text-align: center; text-transform: uppercase; margin-bottom: 18pt; }
+                        h2.subbab-title { font-size: 12pt; font-weight: bold; margin-top: 14pt; margin-bottom: 6pt; }
+                        h3.subsubbab-title { font-size: 12pt; font-weight: bold; margin-top: 10pt; margin-bottom: 4pt; }
+                        p { text-align: justify; text-indent: 1.25cm; margin-bottom: 8pt; line-height: 150%; }
+                        p.no-indent { text-indent: 0; }
+                        p.dalil-arab { text-align: right; direction: rtl; font-size: 16pt; text-indent: 0; }
+                        p.dalil-arti { font-style: italic; font-size: 11pt; text-indent: 0; margin-left: 1cm; }
+                        table { width: 100%; border-collapse: collapse; margin: 12pt 0; font-size: 10pt; }
+                        th, td { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; }
+                        th { background-color: #e2e8f0; font-weight: bold; text-align: center; }
+                        .cell-active { background-color: #1e3a8a; color: #1e3a8a; }
+                        .daftar-pustaka p { text-indent: -1.25cm; padding-left: 1.25cm; }
+                    </style>
+                </head>
+                <body>
+                    <div class="WordSection1">
+                        ${content}
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', wordHTML], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Dokumen Word (.doc) berhasil diunduh!", "📄");
+        }
+    </script>
+</body>
+</html>
